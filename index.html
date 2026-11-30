@@ -340,20 +340,110 @@ body[data-mode="grid"] .daywrap{display:none}
   /* 关掉双击缩放，连点两下不会把页面放大 */
   .cell,.btn,.mini,.daytab,.st,.cedit,.weeknav button{touch-action:manipulation}
 }
+
+/* ===================== v8：按时间段记录 ===================== */
+.board{display:flex;flex-direction:column;gap:12px;max-width:840px}
+.daycard{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.daycard.today{border-color:#CECBF6}
+.dhead{display:flex;align-items:center;gap:8px;padding:10px 13px;background:#FAF9F5;border-bottom:1px solid var(--line2);cursor:pointer;user-select:none}
+.daycard.today .dhead{background:#F0EFFC}
+.dhead .dn{font-size:14px;font-weight:600}
+.dhead .dd{font-size:11.5px;color:var(--soft)}
+.dhead .dstat{margin-left:auto;font-size:11.5px;color:var(--muted);white-space:nowrap}
+.dhead .dstat b{color:var(--text);font-weight:600}
+.daycard.fold .dbody{display:none}
+.daycard.fold .dhead{border-bottom:none}
+.dbody{padding:2px 13px 11px}
+
+.slot{padding:9px 0 4px}
+.slot+.slot{border-top:1px dashed var(--line2)}
+.shead{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.sdot{width:7px;height:7px;border-radius:50%;flex:none}
+.sname{font-size:12.5px;font-weight:600;letter-spacing:.3px}
+.stime{font-size:10.5px;color:#B4B2A9;font-weight:400}
+.sstat{margin-left:7px;font-size:11px;color:var(--soft);white-space:nowrap}
+
+.ibox{padding-left:9px;border-left:2px solid var(--line2);display:flex;flex-direction:column;gap:1px}
+.item{display:flex;align-items:flex-start;gap:7px;padding:5px 5px 5px 3px;border-radius:6px;cursor:pointer}
+.item:hover{background:#FAF9F5}
+.item .itx{font-size:13.5px;line-height:1.55;flex:0 1 auto;min-width:0;word-break:break-word}
+.item .itm{font-size:10.5px;padding:1px 5px;border-radius:4px;white-space:nowrap;flex:none;margin-top:2px;font-variant-numeric:tabular-nums}
+.item .idel{opacity:0;font-size:15px;color:#C9C7BE;border:none;background:none;cursor:pointer;padding:0 3px;line-height:1.2;flex:none;margin-left:2px}
+.item:hover .idel{opacity:1}
+.item .idel:hover{color:#A32D2D}
+.iadd{display:flex;align-items:center;gap:5px;font-size:12px;color:#B4B2A9;padding:6px 2px;border:none;background:none;cursor:pointer;font-family:inherit;border-radius:6px;text-align:left;width:100%}
+.iadd:hover{color:var(--text);background:#FAF9F5}
+.iadd b{font-size:14px;font-weight:400;line-height:1}
+
+.iedit{width:100%;border:1px solid #AFA9EC;border-radius:6px;padding:6px 8px;font-size:13.5px;font-family:inherit;margin:3px 0;background:#fff}
+.iedit:focus{outline:none;border-color:#7F77DD}
+.dnote{width:100%;border:none;border-top:1px dashed var(--line2);background:transparent;font-family:inherit;font-size:12px;color:var(--muted);padding:8px 2px 1px;margin-top:9px}
+.dnote::placeholder{color:#C9C7BE}
+.dnote:focus{outline:none;color:var(--text)}
+
+.wtab{width:100%;border-collapse:separate;border-spacing:3px;font-size:12px;text-align:center;margin-top:8px}
+.wtab th{font-weight:400;color:var(--soft);font-size:11px;padding:0 0 2px}
+.wtab td{background:#F8F7F3;border-radius:5px;padding:4px 0;font-variant-numeric:tabular-nums}
+.wtab td:first-child{background:transparent;text-align:left;color:var(--muted);font-size:11.5px;padding-left:3px;white-space:nowrap}
+.wtab td.z{color:#CFCDC4}
+.wtab tr.tot td{background:transparent;font-weight:600;color:var(--text);padding-top:7px}
+.daytab i{font-style:normal;font-size:10px;color:var(--soft);margin-left:3px}
+
+.sadd{margin-left:auto;width:22px;height:22px;line-height:1;border:1px solid var(--line);background:#fff;
+  border-radius:6px;color:var(--soft);font-size:14px;cursor:pointer;flex:none;font-family:inherit;padding:0}
+.sadd:hover{background:#F1EFE8;color:var(--text);border-color:#B4B2A9}
+#btnMore{display:none}
+
+@media (max-width:759px){
+  .board{gap:8px}
+  .brand{display:none}
+  .topbar{gap:6px;margin-bottom:9px}
+  .weeknav{padding:3px 4px}
+  .weeknav button{font-size:16px;padding:3px 6px}
+  .weekrange{min-width:0}
+  .weekrange .r{font-size:12.5px}
+  .weekrange .s{display:none}
+  .actions{gap:4px;margin-left:0;width:100%}
+  .actions .btn{padding:6px 4px;font-size:12.5px;flex:1;text-align:center}
+  .btn.more{display:none}
+  #btnMore{display:block}
+  body.more-on .btn.more{display:block}
+  .pills{gap:4px;margin-bottom:8px}
+  .pill{padding:3px 8px;font-size:10.8px}
+
+  .dhead{padding:8px 11px}
+  .dbody{padding:0 11px 8px}
+  .slot{padding:6px 0 2px}
+  .shead{margin-bottom:4px}
+  .stime{display:none}
+  .sname{font-size:12px}
+  .sadd{width:24px;height:24px}
+  .item{padding:5px 3px 5px 2px;gap:6px}
+  .item .itx{font-size:13px}
+  .item .itel{padding:5px 3px 5px 2px}
+  .item .idel{opacity:.45;font-size:13px}
+  .item .itm{font-size:10px;padding:1px 4px}
+  .dnote{font-size:11.5px;padding:7px 2px 0;margin-top:7px}
+  .wtab{font-size:11.5px}
+  .wtab td{padding:3px 0}
+}
+
 @media print{
   body{background:#fff}
-  body[data-mode] .gridwrap{display:block!important}
-  .daywrap,.topbar .actions,.hint,.cedit,#modal,#toast{display:none!important}
+  .topbar .actions,.daytabs,.hint,.sadd,.idel,.dnote,#modal,#toast{display:none!important}
   .app{padding:0;max-width:none}
-  .grid{box-shadow:none}
+  .board{max-width:none;gap:9px}
+  .daycard.fold .dbody{display:block!important}
+  .daycard.fold .dhead{border-bottom:1px solid var(--line2)}
+  .daycard{break-inside:avoid;border-color:#CFCDC4}
   .notes{break-inside:avoid}
 }
 </style>
 </head>
-<body data-mode="grid">
+<body data-mode="week">
 <div class="app">
   <div class="topbar">
-    <div class="brand">周计划打卡表</div>
+    <div class="brand">周记录</div>
     <div class="weeknav">
       <button id="prevWeek" title="上一周">‹</button>
       <div class="weekrange"><div class="r" id="weekRange">—</div><div class="s" id="weekSub"></div></div>
@@ -361,48 +451,35 @@ body[data-mode="grid"] .daywrap{display:none}
     </div>
     <div class="actions">
       <button class="btn" id="btnToday">本周</button>
-      <button class="btn" id="btnMode"></button>
-      <button class="btn" id="btnProjects">项目</button>
-      <button class="btn" id="btnCopy">复制上周</button>
+      <button class="btn" id="btnView">只看今天</button>
       <button class="btn" id="btnSync">同步</button>
-      <button class="btn" id="btnExport">导出备份</button>
-      <button class="btn" id="btnImport">导入</button>
-      <button class="btn" id="btnPrint">打印</button>
+      <button class="btn" id="btnMore">⋯</button>
+      <button class="btn more" id="btnExport">导出</button>
+      <button class="btn more" id="btnImport">导入</button>
+      <button class="btn more" id="btnPrint">打印</button>
     </div>
   </div>
 
   <div class="pills" id="pills"></div>
 
-  <div class="gridwrap"><div class="grid" id="grid"></div></div>
+  <div class="daytabs" id="daytabs" style="display:none"></div>
 
-  <div class="daywrap" id="daywrap">
-    <div class="daytabs" id="daytabs"></div>
-    <div class="daylist" id="daylist"></div>
-  </div>
+  <div class="board" id="board"></div>
 
   <section class="notes">
-    <h2>点评</h2>
-    <div class="ntabs" id="ntabs"></div>
-    <div class="statline" id="dayStat"></div>
-    <textarea id="dayNote" placeholder="今天状态怎么样，哪块卡住了？"></textarea>
-    <div class="wk">
-      <div class="statline" id="weekStat"></div>
-      <label>本周总结</label>
-      <textarea id="weekNote" placeholder="这周整体：哪些做到了，下周改什么"></textarea>
-    </div>
+    <h2>分时段汇总</h2>
+    <div class="statline" id="weekStat"></div>
+    <div id="sumtable"></div>
   </section>
 
   <section class="notes">
-    <h2>罚单</h2>
-    <div class="pbar" id="pbar"></div>
-    <div class="phead"><div>项目</div><div>数量</div><div>状态</div><div></div></div>
-    <div class="ptable" id="ptable"></div>
-    <button class="btn padd" id="addPen">+ 添加罚项</button>
+    <h2>本周总结</h2>
+    <textarea id="weekNote" placeholder="这周整体：哪些做到了，下周改什么"></textarea>
   </section>
 
   <div class="hint">
-    <b>空格子点一下</b>直接填时间（保存后自动算已完成）；<b>有时间的格子点一下</b>切换：<b style="color:#3F6B14">已完成</b> → <b style="color:#A62D2D">未完成</b> → 未开始 循环；右上角 <b>✎</b> 也能改时间和备注。<br>
-    数据默认存在这个浏览器里；点右上角「<b>同步</b>」绑定一次，就能在手机、电脑之间共用同一份（存你自己的 GitHub 私有仓库）。没绑定时建议每周点一次「导出备份」存一份。
+    做完一件事点<b>＋</b>记一条，回车就存，可以连着记好几条。时间可以空着，也可以补<b>开始-结束</b>（敲 <b>14</b> → 14:00，<b>1430</b> → 14:30），填了才计入时长。<b>点事项</b>能改时间、换时段、删掉；点日期那一行可以折叠这天。<br>
+    数据在这台设备的浏览器里，点「<b>同步</b>」绑定一次就能手机、电脑共用同一份。
   </div>
 </div>
 
@@ -428,45 +505,73 @@ var PALETTE=[
 var ST_DONE={bg:'#D9EDC4', line:'#6FA53C', text:'#24470A', deep:'#4A7A20'};
 var ST_FAIL={bg:'#F9CFCF', line:'#D06A6A', text:'#7A1F1F', deep:'#A62D2D'};
 var DAYS=['周一','周二','周三','周四','周五','周六','周日'];
-var SEED_WEEK='2026-11-23';
-var SEED={"cells":{"p1|1":{"a":"19:30","b":"21:30","status":1,"note":"写了一面多"},"p4|1":{"a":"13:30","b":"17:00","status":1,"note":"二课活动（加分）"},"p1|2":{"a":"19:30","b":"21:30","note":"计划高数，没有回话"},"p2|2":{"a":"19:30","b":"21:30","note":"英语听力，没有回话"},"p1|5":{"status":2,"note":"「没写多少」「不想写」"},"p3|5":{"a":"16:14","b":"19:30","status":1,"note":"「写完一点了」，写到 19 点后"},"p4|5":{"a":"15:12","b":"16:00","status":1,"note":"二课活动"},"p1|6":{"status":2,"note":"「写不进去」「不想写」，晚自习没做完，一早补"},"p4|6":{"a":"14:00","b":"17:00","status":1,"note":"下午二课"}},"dayNotes":{"0":"周一：晚上 C 语言课，作业没确认","3":"周四：下午满课，这天没提作业","4":"周五：见面日（18:30–21:00），不安排学习"},"weekNote":"11.23–11.29 第一次按表走。完成的：24 号高数（一面多）+ 二课；28 号头歌 + 二课；29 号二课；夜跑 4 次（24/25/28/29）。欠的：28、29 两天高数。26 号没跑（连着跑两天，休息）。","penalties":[]};
-var RUN_CELLS={"1":{"a":"21:40","b":"22:10","status":1,"note":"校园跑接力，跑完说「好难跑」"},"2":{"a":"21:40","b":"22:20","status":1,"note":"校园跑两个圈，配速 8"},"5":{"a":"21:30","b":"22:30","status":1,"note":"晚上才出去跑"},"6":{"a":"21:20","b":"22:00","status":1,"note":"晚自习后去跑"}};
-function seedWeek(d){
-  if(!d.weeks[SEED_WEEK]) d.weeks[SEED_WEEK]=JSON.parse(JSON.stringify(SEED));
-  ensureProj(d);
-  var rid=null;
-  d.projects.forEach(function(p){ if(p.name.indexOf('跑')>=0) rid=p.id; });
-  var w=d.weeks[SEED_WEEK];
-  if(rid && !w.cells[rid+'|1']){
-    Object.keys(RUN_CELLS).forEach(function(k){ w.cells[rid+'|'+k]=JSON.parse(JSON.stringify(RUN_CELLS[k])); });
-  }
-  return d;
+var SLOTS=[
+  {id:'am', name:'上午', range:'05:00-12:00', dot:'#EF9F27', bg:'#FAEEDA', tx:'#854F0B', ln:'#FAC775'},
+  {id:'pm', name:'下午', range:'12:00-18:00', dot:'#378ADD', bg:'#E6F1FB', tx:'#185FA5', ln:'#85B7EB'},
+  {id:'ev', name:'晚上', range:'18:00-05:00', dot:'#8A887F', bg:'#F1EFE8', tx:'#444441', ln:'#D3D1C7'}
+];
+function slotOf(id){
+  for(var i=0;i<SLOTS.length;i++){ if(SLOTS[i].id===id) return SLOTS[i]; }
+  return SLOTS[0];
 }
-function ensureProj(d){
-  var want='夜跑';
-  var has=false;
-  for(var i=0;i<d.projects.length;i++){
-    if(d.projects[i].name.indexOf('跑')>=0) has=true;
-  }
-  if(!has){
-    var n=1;
-    d.projects.forEach(function(p){ var m=/^p(\d+)$/.exec(p.id); if(m) n=Math.max(n, parseInt(m[1],10)+1); });
-    d.projects.push({id:'p'+n, name:want, color:'teal'});
-  }
-  return d;
+/* 按开始时间判断属于哪一段；晚上跨零点（18:00 之后到次日 5 点）都算晚上 */
+function slotOfTime(t){
+  if(!t) return '';
+  var h=parseInt(String(t).split(':')[0],10);
+  if(isNaN(h)) return '';
+  if(h>=5 && h<12) return 'am';
+  if(h>=12 && h<18) return 'pm';
+  return 'ev';
 }
+function newId(){ return 'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+function blankDay(){ return {am:[], pm:[], ev:[], note:''}; }
+function blankWeek(){ return {days:{}, weekNote:'', mig:1}; }
 
-/* 一次性迁移：给「晚自习」预设每周日~周四 19:00-20:40 的重复规则。
-   只跑一次（repMigrated 标记），主人手动取消重复后不会被重新加回来。 */
-function migrateRep(d){
-  if(d.repMigrated) return d;
-  d.repMigrated=true;
-  (d.projects||[]).forEach(function(p){
-    if(p.rep) return;
-    if(p.name && p.name.indexOf('晚自习')>=0){
-      p.rep={on:true, days:[0,1,2,3,6], a:'19:00', b:'20:40'};
+/* 老版本是「项目 × 7 天」的格子。一次性搬成「天 × 时段 × 事项」：
+   有时间的按开始时间归段，没时间的归晚上；备注变成事项文字、项目名做前缀，
+   原来标了「未完成」的补一句说明——不丢任何一条记录。只跑一次，跑完删掉 cells。 */
+function migrateSlots(d, quiet){
+  if(!d || !d.weeks) return d;
+  var nm={};
+  (d.projects||[]).forEach(function(p){ nm[p.id]=p.name; });
+  var changed=false;
+  for(var k in d.weeks){
+    var w=d.weeks[k];
+    if(!w) continue;
+    if(!w.days){ w.days={}; changed=true; }
+    // 已经转过的周不再二次转换，否则旧设备写回的格子会变成重复事项
+    if(w.cells && !w.mig){
+      for(var ck in w.cells){
+        var c=w.cells[ck];
+        if(!c) continue;
+        var seg=String(ck).split('|'), pid=seg[0], di=parseInt(seg[1],10);
+        if(isNaN(di)) continue;
+        var hasT=!!(c.a||c.b);
+        if(!hasT && !c.note && !c.status) continue;
+        var txt=nm[pid]||'事项';
+        if(c.note) txt+='：'+c.note;
+        if((c.status||0)===2) txt+='（当天没做成）';
+        var sl=slotOfTime(c.a||c.b)||'ev';
+        var day=w.days[di]||(w.days[di]=blankDay());
+        if(!day[sl]) day[sl]=[];
+        day[sl].push({id:newId(), text:txt, a:c.a||'', b:c.b||''});
+        changed=true;
+      }
     }
-  });
+    if(w.cells){ delete w.cells; changed=true; }
+    if(!w.mig){ w.mig=1; changed=true; }
+    if(w.dayNotes){
+      for(var dk in w.dayNotes){
+        if(!w.dayNotes[dk]) continue;
+        var dd=w.days[dk]||(w.days[dk]=blankDay());
+        if(!dd.note) dd.note=w.dayNotes[dk];
+      }
+      delete w.dayNotes; changed=true;
+    }
+    if(w.penalties){ delete w.penalties; changed=true; }
+    if(w.auto!=null){ delete w.auto; changed=true; }
+  }
+  if(changed && !quiet){ try{ localStorage.setItem(KEY, JSON.stringify(d)); }catch(e){} }
   return d;
 }
 
@@ -520,19 +625,22 @@ function load(){
     var raw=localStorage.getItem(KEY);
     if(raw){
       var d=JSON.parse(raw);
-      // 有数据就原样用，绝不再回填演示内容（否则删掉的项目/清空的那周会自己长回来）
-      if(d && d.projects && d.weeks){ DB_SRC='local'; return migrateRep(d); }
+      // 有数据就用，绝不回填演示内容
+      if(d && d.weeks){
+        DB_SRC='local';
+        // 迁移前把原始结构原样留一份，万一想回退还能找回（只存第一次）
+        if(!localStorage.getItem(KEY+'.pre_v8')){
+          try{ localStorage.setItem(KEY+'.pre_v8', raw); }catch(e){}
+        }
+        return migrateSlots(d);
+      }
     }
   }catch(e){}
   // 主数据没了/坏了 → 先试自动快照
   var b=latestBackup();
-  if(b){ DB_SRC='local'; return migrateRep(b); }
-  // 只有第一次打开（本地还没有任何数据）才铺演示内容
-  var names=['高数','英语','头歌','二课'];
-  return migrateRep(seedWeek({
-    projects:names.map(function(n,i){ return {id:'p'+(i+1), name:n, color:PALETTE[i].id}; }),
-    weeks:{}
-  }));
+  if(b){ DB_SRC='local'; return migrateSlots(b); }
+  // 真·第一次打开：空着，不铺任何演示数据
+  return {projects:[], weeks:{}};
 }
 var DB_SRC='seed';              // local=本机原有真数据，seed=第一次打开铺的演示数据
 var db=load();
@@ -678,6 +786,9 @@ async function syncNow(opts){
     } else {
       merged = db;                       // 云端还没有数据 → 由这台初始化
     }
+    // 云端可能还是老结构（另一台设备没升级），统一转一遍再用
+    merged = migrateSlots(merged, true);
+    if(!merged._m) merged._m={at:0, wk:{}, pj:0, pjh:null};
     delete merged._m.fresh; delete merged._m.t0;
     /* 把本机这些占位时间戳换成真值，避免下次又被当成老数据 */
     if(db._m && db._m.fresh){ db._m.at=Date.now(); }
@@ -842,84 +953,35 @@ var monday=mondayOf(new Date());
 var todayIdx=(new Date().getDay()+6)%7;
 var curDay=todayIdx;
 var noteDay=todayIdx;
-/* 手机也是默认整周表格（已压缩到一屏），单日视图只作为备用详细视图 */
-var mode=localStorage.getItem('wp.mode2') || 'grid';
+/* week=整周滚动，day=只看一天 */
+var view=localStorage.getItem('wp.view') || 'week';
+var fold={};
 
 function wkey(){ return ymd(monday); }
 function getWeek(key, create){
   if(!db.weeks[key]){
-    if(!create) return {cells:{}, dayNotes:{}, weekNote:'', penalties:[]};
-    db.weeks[key]={cells:{}, dayNotes:{}, weekNote:'', penalties:[]};
+    if(!create) return blankWeek();
+    db.weeks[key]=blankWeek();
   }
   var w=db.weeks[key];
-  if(!w.cells) w.cells={};
-  if(!w.dayNotes) w.dayNotes={};
+  if(!w.days) w.days={};
   if(w.weekNote==null) w.weekNote='';
-  if(!w.penalties) w.penalties=[];
   return w;
 }
-/* ===== 每周重复日程 =====
-   项目上存 rep={on:true, days:[0,1,2,3,6], a:'19:00', b:'20:40'}
-   days 用 0=周一 … 6=周日，与表格列序一致。
-   进入某一周时自动把缺失的格子补上：只补没有内容的格子，已有的手填内容一律不覆盖。 */
-function repDaysText(days){
-  if(!days || !days.length) return '';
-  var order=[0,1,2,3,4,5,6], out=[];
-  order.forEach(function(d){ if(days.indexOf(d)>=0) out.push(DAYS[d].replace('周','')); });
-  return '周' + out.join('、');
-}
-function applyRepeat(w, key){
-  if(w.auto) return false;
-  var cur=ymd(mondayOf(new Date()));
-  if(key<cur){ w.auto=1; return false; }   // 过去的周不往回补
-  var changed=false;
-  db.projects.forEach(function(p){
-    var r=p.rep;
-    if(!r || !r.on || !r.days || !r.days.length || !r.a || !r.b) return;
-    r.days.forEach(function(d){
-      var k=p.id+'|'+d;
-      if(!w.cells[k]){
-        w.cells[k]={a:r.a, b:r.b, note:'', status:0, rep:1};
-        changed=true;
-      }
-    });
-  });
-  w.auto=1;
-  return changed;
-}
-// 手动「重新套用」：把当前周重新填一遍（仍不覆盖已有内容）
-function reapplyRepeat(){
-  var w=getWeek(wkey(), true);
-  var added=0;
-  db.projects.forEach(function(p){
-    var r=p.rep;
-    if(!r || !r.on || !r.days || !r.days.length || !r.a || !r.b) return;
-    r.days.forEach(function(d){
-      var k=p.id+'|'+d;
-      if(!w.cells[k]){
-        w.cells[k]={a:r.a, b:r.b, note:'', status:0, rep:1};
-        added++;
-      }
-    });
-  });
-  w.auto=1;
-  save(); render();
-  toast(added? ('已补上 '+added+' 个重复日程') : '本周已经都填好了');
+function getDay(w, di, create){
+  if(!w.days[di]){
+    if(!create) return blankDay();
+    w.days[di]=blankDay();
+  }
+  var d=w.days[di];
+  for(var i=0;i<SLOTS.length;i++){ if(!d[SLOTS[i].id]) d[SLOTS[i].id]=[]; }
+  if(d.note==null) d.note='';
+  return d;
 }
 
-function cellStyle(p, st){
-  if(st===1) return ST_DONE;
-  if(st===2) return ST_FAIL;
-  var c=pal(p.color);
-  return {bg:c.soft, line:c.line, text:c.text, deep:c.deep};
-}
 function pal(id){
   for(var i=0;i<PALETTE.length;i++){ if(PALETTE[i].id===id) return PALETTE[i]; }
   return PALETTE[0];
-}
-function projOf(id){
-  for(var i=0;i<db.projects.length;i++){ if(db.projects[i].id===id) return db.projects[i]; }
-  return null;
 }
 function mins(t){
   if(!t) return -1;
@@ -958,16 +1020,13 @@ function toast(msg){
 /* ---------------- render ---------------- */
 
 function render(){
-  document.body.setAttribute('data-mode', mode);
-  document.getElementById('btnMode').textContent = (mode==='grid') ? '单日视图' : '整周表格';
-  var isThisWeek = (ymd(monday)===ymd(mondayOf(new Date())));
-  document.getElementById('btnToday').textContent = isThisWeek ? '本周' : '回本周';
-  if(applyRepeat(getWeek(wkey(), true), wkey())) save();   // 进新的一周时自动铺重复日程
+  document.getElementById('btnView').textContent = (view==='day') ? '看整周' : '只看今天';
+  document.getElementById('btnToday').textContent = (ymd(monday)===ymd(mondayOf(new Date()))) ? '本周' : '回本周';
   renderHeader();
   renderPills();
-  renderGrid();
-  renderDay();
-  renderNotes();
+  renderTabs();
+  renderBoard();
+  renderStat();
 }
 
 function renderHeader(){
@@ -978,340 +1037,237 @@ function renderHeader(){
 }
 
 function renderPills(){
-  var s=stats();
-  var html='';
-  html+='<span class="pill">完成 <b>'+s.donePlanned+'/'+s.planned+'</b></span>';
-  if(s.failPlanned>0) html+='<span class="pill" style="border-color:#E8A9A9;background:#FBE3E3;color:#8C2020">欠 <b style="color:#8C2020">'+s.failPlanned+'</b> 项</span>';
-  html+='<span class="pill">已用 <b>'+hrs(s.doneMins)+'</b> 小时</span>';
-  html+='<span class="pill">安排 <b>'+hrs(s.mins)+'</b> 小时</span>';
-  html+='<span class="pill" title="本周连续每天都至少完成一项的天数">连续 <b>'+s.best+'</b> 天</span>';
-  db.projects.forEach(function(p){
-    var c=pal(p.color), o=s.per[p.id]||{planned:0,done:0};
-    html+='<span class="pill proj" style="background:'+c.bg+';color:'+c.text+'">'
-        + esc(p.name)+' <b style="color:'+c.text+'">'+o.done+'/'+o.planned+'</b></span>';
+  var S=stats();
+  var h='<span class="pill">本周 <b>'+S.total+'</b> 项</span>';
+  SLOTS.forEach(function(s){
+    h+='<span class="pill" style="background:'+s.bg+';border-color:'+s.bg+';color:'+s.tx+'">'
+      + s.name+' <b style="color:'+s.tx+'">'+S.slot[s.id].n+'</b></span>';
   });
-  document.getElementById('pills').innerHTML=html;
+  h+='<span class="pill">记录了 <b>'+S.days+'/7</b> 天</span>';
+  if(S.mins) h+='<span class="pill">有时长 <b>'+hrs(S.mins)+'</b> 小时</span>';
+  h+='<span class="pill" title="本周连续每天都至少记了一条的天数">连续 <b>'+S.best+'</b> 天</span>';
+  document.getElementById('pills').innerHTML=h;
 }
 
-function timeHTML(c){
-  if(!c || (!c.a && !c.b)){
-    // 只标了状态、没排时间 → 显示一道淡杠，别再显示「＋」让人以为要点进去加时间
-    if(c && (c.status||0)!==0) return '<span class="nt">—</span>';
-    return '<span class="ph">＋</span>';
+function renderTabs(){
+  var box=document.getElementById('daytabs');
+  if(view!=='day'){ box.style.display='none'; box.innerHTML=''; return; }
+  box.style.display='flex';
+  var w=getWeek(wkey(), false), h='';
+  for(var d=0; d<7; d++){
+    var ds=dayStat(getDay(w,d,false));
+    h+='<button class="daytab'+(d===curDay?' on':'')+'" data-d="'+d+'">'+DAYS[d]
+      +'<i>'+(ds.n?ds.n:'')+'</i></button>';
   }
-  if(c.a && c.b) return '<b>'+esc(c.a)+'</b><span class="dash">-</span><i>'+esc(c.b)+'</i>';
-  if(c.a) return '<b>'+esc(c.a)+'</b><span class="dash">-</span><i>?</i>';
-  return '<i>?</i><span class="dash">-</span><b>'+esc(c.b)+'</b>';
+  box.innerHTML=h;
 }
 
-function cellHTML(p, d, c){
-  var st=(c && c.status) || 0;
-  var col=cellStyle(p, st);
-  var t=fmtTime(c);
-  // 真正的空档（没时间、也没标状态）点一下进编辑；已经标过状态或填过时间的，点一下切状态
-  var isEmpty=(!t && !st) ? '1':'0';
-  var h='<div class="cell" data-p="'+p.id+'" data-d="'+d+'" data-empty="'+isEmpty+'"'
-       + ' style="--cbg:'+col.bg+';--cln:'+col.line+';--ctx:'+col.text+';--cdp:'+col.deep+'">';
-  h+='<div class="ctime">'+timeHTML(c)+'</div>';
-  h+='<div class="st s'+st+'">'+(st===1?'✓':st===2?'×':'')+'</div>';
-  if(c && c.note) h+='<span class="cdot" title="'+esc(c.note)+'"></span>';
-  h+='<button class="cedit" data-act="edit" title="编辑时间和备注">✎</button>';
-  h+='</div>';
+function renderBoard(){
+  var w=getWeek(wkey(), false);
+  var today=ymd(new Date());
+  var h='';
+  for(var d=0; d<7; d++){
+    if(view==='day' && d!==curDay) continue;
+    var dt=addDays(monday,d), isT=(ymd(dt)===today);
+    var day=getDay(w,d,false), ds=dayStat(day);
+    // 默认只展开「有记录的天」和今天，其余折成一行——这样一屏能看到整周轮廓
+    var hasNote = !!(day.note||'').trim();
+    var folded = (fold[d]!=null) ? !!fold[d] : (!ds.n && !isT && !hasNote);
+    h+='<div class="daycard'+(isT?' today':'')+(folded?' fold':'')+'" data-d="'+d+'">';
+    h+='<div class="dhead" data-act="fold"><span class="dn">'+DAYS[d]+'</span>'
+      +'<span class="dd">'+md(dt)+'</span>'
+      +'<span class="dstat">'+(ds.n ? ('<b>'+ds.n+'</b> 项'+(ds.m?(' · '+hrs(ds.m)+'h'):'')) : '<span style="color:#C9C7BE">空</span>')+'</span>'
+      +'</div>';
+    h+='<div class="dbody">';
+    SLOTS.forEach(function(s){ h+=slotHTML(d, s, day[s.id]||[]); });
+    h+='<input class="dnote" data-d="'+d+'" placeholder="今天小结，选填一句" value="'+esc(day.note||'')+'">';
+    h+='</div></div>';
+  }
+  document.getElementById('board').innerHTML=h;
+}
+
+function slotHTML(d, s, list){
+  var n=list.length, m=0;
+  list.forEach(function(it){ m+=dur(it); });
+  var h='<div class="slot" data-d="'+d+'" data-s="'+s.id+'">';
+  h+='<div class="shead"><span class="sdot" style="background:'+s.dot+'"></span>'
+    +'<span class="sname">'+s.name+'</span>'
+    +'<span class="stime">'+s.range+'</span>'
+    +'<span class="sstat">'+(n ? (n+' 项'+(m?(' · '+hrs(m)+'h'):'')) : '')+'</span>'
+    +'<button class="sadd" data-add="1" data-d="'+d+'" data-s="'+s.id+'" title="加一条">＋</button></div>';
+  h+='<div class="ibox">';
+  list.forEach(function(it,i){
+    var tm='';
+    if(it.a && it.b) tm=it.a+'–'+it.b;
+    else if(it.a) tm=it.a;
+    else if(it.b) tm='–'+it.b;
+    h+='<div class="item" data-d="'+d+'" data-s="'+s.id+'" data-i="'+i+'">'
+      +'<span class="itx">'+esc(it.text)+'</span>'
+      +(tm ? '<span class="itm" style="background:'+s.bg+';color:'+s.tx+'">'+tm+'</span>' : '')
+      +'<button class="idel" data-del="1" data-d="'+d+'" data-s="'+s.id+'" data-i="'+i+'" title="删除">×</button>'
+      +'</div>';
+  });
+  h+='</div></div>';
   return h;
 }
 
-function renderGrid(){
-  var g=document.getElementById('grid');
-  var w=getWeek(wkey());
-  var html='<div class="gh corner">项目</div>';
-  for(var d=0; d<7; d++){
-    var dt=addDays(monday,d);
-    var isT=(ymd(dt)===ymd(new Date()));
-    html+='<div class="gh'+(isT?' today':'')+'"><div>'+DAYS[d]+'</div><div class="d">'+md(dt)+'</div></div>';
+function dayStat(day){
+  var n=0, m=0, per={};
+  for(var i=0;i<SLOTS.length;i++){
+    var s=SLOTS[i], l=(day && day[s.id]) || [], mm=0;
+    for(var j=0;j<l.length;j++) mm+=dur(l[j]);
+    per[s.id]={n:l.length, m:mm};
+    n+=l.length; m+=mm;
   }
-  if(!db.projects.length){
-    html+='<div style="grid-column:1/-1;padding:28px;text-align:center;color:#8A887F;font-size:13px">'
-        + '还没有项目，点右上角「项目」添加一个</div>';
-  }
-  db.projects.forEach(function(p){
-    var col=pal(p.color);
-    html+='<div class="rh" data-p="'+p.id+'" title="'+esc(p.name)+'（点这里管理项目）" style="--rhbg:'+col.bg+';--rhtx:'+col.text+'">'
-        + '<span class="rhdot" style="background:'+col.line+'"></span>'
-        + '<span class="nm">'+esc(p.name)+'</span></div>';
-    for(var d=0; d<7; d++){
-      html+=cellHTML(p, d, w.cells[p.id+'|'+d]);
-    }
-  });
-  g.innerHTML=html;
-}
-
-function renderDay(){
-  var w=getWeek(wkey());
-  var tabs='';
-  for(var d=0; d<7; d++){
-    var pl=0, dn=0, bad=0;
-    db.projects.forEach(function(p){
-      var c=w.cells[p.id+'|'+d];
-      if(c && (c.a || c.b)) pl++;
-      if(c && c.status===1) dn++;
-      if(c && c.status===2) bad++;
-    });
-    tabs+='<button class="daytab'+(d===curDay?' on':'')+'" data-d="'+d+'">'
-        + DAYS[d]
-        + '<i'+(bad?' style="color:#C0504E"':'')+'>'+(pl? dn+'/'+pl : '')+'</i></button>';
-  }
-  document.getElementById('daytabs').innerHTML=tabs;
-
-  var list='';
-  if(!db.projects.length){
-    list='<div style="padding:24px;text-align:center;color:#8A887F;font-size:13px">还没有项目，点上方「项目」添加</div>';
-  }
-  db.projects.forEach(function(p){
-    var c=w.cells[p.id+'|'+curDay];
-    var st=(c && c.status) || 0;
-    var col=cellStyle(p, st);
-    var t=fmtTime(c);
-    list+='<div class="dayitem" data-p="'+p.id+'" data-d="'+curDay+'"'
-        + ' style="--cbg:'+col.bg+';--cln:'+col.line+';--ctx:'+col.text+';--cdp:'+col.deep+'">'
-        + '<div class="st s'+st+'" style="--cln:'+col.line+';--ctx:'+col.text+'">'
-        + (st===1?'✓':st===2?'×':'')+'</div>'
-        + '<div class="dmain"><div class="dnm">'+esc(p.name)+'</div>'
-        + '<div class="dtm">'+(t?esc(t):'未安排时间')+(dur(c)?' · '+fmtDur(dur(c)):'')+'</div>'
-        + ((c&&c.note)?'<div class="dnt">'+esc(c.note)+'</div>':'')
-        + '</div>'
-        + '<button class="cedit" data-act="edit" style="color:'+col.text+'">✎</button>'
-        + '</div>';
-  });
-  document.getElementById('daylist').innerHTML=list;
-}
-
-function renderNotes(){
-  var w=getWeek(wkey(), false);
-  var tabs='';
-  for(var d=0; d<7; d++){
-    var has=!!(w.dayNotes && w.dayNotes[d]);
-    tabs+='<button class="daytab'+(d===noteDay?' on':'')+(has?' has':'')+'" data-nd="'+d+'">'
-        + DAYS[d] + '<span class="nd"></span></button>';
-  }
-  document.getElementById('ntabs').innerHTML=tabs;
-
-  var s=dayStat(noteDay);
-  var dt=addDays(monday, noteDay);
-  var ds='<b>'+DAYS[noteDay]+' '+md(dt)+'</b>';
-  if(!s.pl){
-    ds+='<span>这天还没有安排</span>';
-  }else{
-    ds+='<span>安排 <b>'+fmtDur(s.mins)+'</b></span>'
-      + '<span>已完成 <b>'+fmtDur(s.doneMins)+'</b></span>'
-      + '<span>完成 <b>'+s.dn+'/'+s.pl+'</b></span>';
-    if(s.bad) ds+='<span class="warn">欠 '+s.bad+' 项</span>';
-  }
-  document.getElementById('dayStat').innerHTML=ds;
-
-  var S=stats();
-  var end=addDays(monday,6);
-  var pendingPen=w.penalties.filter(function(x){ return !x.done; }).length;
-  var ws='<b>本周 '+md(monday)+'-'+md(end)+'</b>'
-    + '<span>安排 <b>'+fmtDur(S.mins)+'</b></span>'
-    + '<span>已完成 <b>'+fmtDur(S.doneMins)+'</b></span>'
-    + '<span>完成 <b>'+S.donePlanned+'/'+S.planned+'</b></span>';
-  if(S.failPlanned) ws+='<span class="warn">欠 '+S.failPlanned+' 项</span>';
-  if(pendingPen) ws+='<span class="warn">待罚 '+pendingPen+' 项</span>';
-  if(!S.pl && !pendingPen) ws+='<span>这周还没有记录</span>';
-  document.getElementById('weekStat').innerHTML=ws;
-
-  var dn=document.getElementById('dayNote');
-  dn.value=(w.dayNotes && w.dayNotes[noteDay]) || '';
-  dn.placeholder=DAYS[noteDay]+'：今天状态怎么样，哪块卡住了？';
-  document.getElementById('weekNote').value=w.weekNote || '';
-  renderPen();
-}
-
-function renderPen(){
-  var w=getWeek(wkey(), false);
-  var list=w.penalties || [];
-  var owed=list.filter(function(x){ return !x.done; }).length;
-  var bar='';
-  if(list.length){
-    bar+= owed ? '<span class="tag">欠 '+owed+' 项</span>' : '<span class="tag ok">全部罚完</span>';
-    bar+='<span style="font-size:12px;color:#8A887F">共 '+list.length+' 项</span>';
-  }else{
-    bar+='<span style="font-size:12px;color:#8A887F">这周还没有罚项。没做到的写一条，罚完点状态划掉。</span>';
-  }
-  var prev=db.weeks[ymd(addDays(monday,-7))];
-  var prevOwed=prev && prev.penalties ? prev.penalties.filter(function(x){ return !x.done; }) : [];
-  if(prevOwed.length){
-    bar+='<button class="mini" id="carryPen" style="margin-left:auto">带入上周欠账 '+prevOwed.length+' 项</button>';
-  }
-  document.getElementById('pbar').innerHTML=bar;
-
-  var dl='<datalist id="plist">'+db.projects.map(function(p){ return '<option value="'+esc(p.name)+'"></option>'; }).join('')+'</datalist>';
-  var html='';
-  list.forEach(function(it){
-    html+='<div class="prow2'+(it.done?' done':'')+'" data-id="'+it.id+'">'
-      + '<input class="pnm" list="plist" value="'+esc(it.name)+'" placeholder="项目名">'
-      + '<input class="pcnt" value="'+esc(it.count)+'" placeholder="数量">'
-      + '<button class="pstate '+(it.done?'ok':'owed')+'">'+(it.done?'已罚完':'欠着')+'</button>'
-      + '<button class="pdel" title="删除">×</button>'
-      + '</div>';
-  });
-  document.getElementById('ptable').innerHTML=html+dl;
+  return {n:n, m:m, per:per};
 }
 
 function stats(){
   var w=getWeek(wkey(), false);
-  var planned=0, donePlanned=0, failPlanned=0, minsAll=0, minsDone=0;
-  var per={};
-  db.projects.forEach(function(p){ per[p.id]={planned:0,done:0,fail:0}; });
-  var dayDone=[];
+  var S={total:0, mins:0, days:0, best:0, days7:[], slot:{}};
+  SLOTS.forEach(function(s){ S.slot[s.id]={n:0, m:0}; });
+  var run=0;
   for(var d=0; d<7; d++){
-    var any=false;
-    for(var i=0;i<db.projects.length;i++){
-      var p=db.projects[i];
-      var c=w.cells[p.id+'|'+d];
-      if(!c) continue;
-      var hasT=!!(c.a || c.b);
-      var st=c.status||0;
-      if(hasT || st!==0){ planned++; per[p.id].planned++; }
-      var m=dur(c);
-      if(hasT) minsAll+=m;
-      if(st===1){ donePlanned++; per[p.id].done++; if(hasT) minsDone+=m; any=true; }
-      if(st===2){ failPlanned++; per[p.id].fail++; }
-    }
-    dayDone.push(any);
+    var ds=dayStat(getDay(w,d,false));
+    S.days7.push(ds);
+    S.total+=ds.n; S.mins+=ds.m;
+    if(ds.n) S.days++;
+    SLOTS.forEach(function(s){
+      S.slot[s.id].n+=ds.per[s.id].n;
+      S.slot[s.id].m+=ds.per[s.id].m;
+    });
+    if(ds.n){ run++; if(run>S.best) S.best=run; } else run=0;
   }
-  var best=0, run=0;
-  dayDone.forEach(function(x){ if(x){ run++; if(run>best) best=run; } else run=0; });
-  return {planned:planned, donePlanned:donePlanned, failPlanned:failPlanned,
-          mins:minsAll, doneMins:minsDone, best:best, per:per};
+  return S;
 }
 
-function dayStat(d){
+function renderStat(){
   var w=getWeek(wkey(), false);
-  var pl=0, dn=0, bad=0, mins=0, doneMins=0;
-  db.projects.forEach(function(p){
-    var c=w.cells[p.id+'|'+d];
-    if(!c) return;
-    var hasT=!!(c.a||c.b), st=c.status||0;
-    if(hasT || st!==0) pl++;
-    var m=dur(c);
-    if(hasT) mins+=m;
-    if(st===1){ dn++; if(hasT) doneMins+=m; }
-    if(st===2) bad++;
-  });
-  return {pl:pl, dn:dn, bad:bad, mins:mins, doneMins:doneMins};
+  var S=stats();
+  var h='<table class="wtab"><tr><th></th>';
+  SLOTS.forEach(function(s){ h+='<th>'+s.name+'</th>'; });
+  h+='<th>合计</th></tr>';
+  for(var d=0; d<7; d++){
+    var ds=S.days7[d];
+    h+='<tr><td>'+DAYS[d]+'</td>';
+    SLOTS.forEach(function(s){
+      var o=ds.per[s.id];
+      h+= o.n
+        ? '<td style="background:'+s.bg+';color:'+s.tx+'">'+o.n+'</td>'
+        : '<td class="z">·</td>';
+    });
+    h+='<td'+(ds.n?'':' class="z"')+'>'+(ds.n||'·')+'</td></tr>';
+  }
+  h+='<tr class="tot"><td>合计</td>';
+  SLOTS.forEach(function(s){ h+='<td>'+S.slot[s.id].n+'</td>'; });
+  h+='<td>'+S.total+'</td></tr></table>';
+  document.getElementById('sumtable').innerHTML=h;
+
+  var line='<b>'+md(monday)+'-'+md(addDays(monday,6))+'</b>'
+    +'<span>共 <b>'+S.total+'</b> 项</span>'
+    +'<span>记了 <b>'+S.days+'/7</b> 天</span>';
+  if(S.mins) line+='<span>有时长 <b>'+hrs(S.mins)+'</b> 小时</span>';
+  if(!S.total) line+='<span>这周还没有记录</span>';
+  document.getElementById('weekStat').innerHTML=line;
+
+  var wn=document.getElementById('weekNote');
+  if(document.activeElement!==wn) wn.value=w.weekNote||'';
 }
 
 /* ---------------- interactions ---------------- */
 
-function setStatus(pid, d){
+/* 点「＋ 添加事项」→ 就地出一行输入框，回车存一条并继续，可以连着记 */
+function startAdd(d, sid){
+  // 折叠着的天先展开，否则输入框在看不见的地方
+  var card=document.querySelector('.daycard[data-d="'+d+'"]');
+  if(card && card.classList.contains('fold')){
+    card.classList.remove('fold');
+    fold[d]=false;
+  }
   var w=getWeek(wkey(), true);
-  var k=pid+'|'+d;
-  var c=w.cells[k] || (w.cells[k]={a:'',b:'',note:'',status:0});
-  c.status=((c.status||0)+1)%3;
-  save(); render();
+  var day=getDay(w, d, true);
+  var list=day[sid];
+  var box=document.querySelector('.slot[data-d="'+d+'"][data-s="'+sid+'"] .ibox');
+  if(!box) return;
+  var old=box.querySelector('.iedit');
+  if(old) old.remove();
+  var inp=document.createElement('input');
+  inp.className='iedit';
+  inp.setAttribute('autocomplete','off');
+  inp.setAttribute('enterkeyhint','done');
+  inp.placeholder='做完的事，回车保存';
+  box.appendChild(inp);
+  var done=false;
+  function commit(keepGoing){
+    if(done) return;
+    var v=inp.value.trim();
+    done=true;
+    if(!v){ inp.remove(); return; }
+    list.push({id:newId(), text:v, a:'', b:''});
+    save();
+    render();
+    if(keepGoing) startAdd(d, sid);
+  }
+  inp.addEventListener('keydown', function(e){
+    if(e.key==='Enter'){ e.preventDefault(); commit(true); }
+    else if(e.key==='Escape'){ done=true; inp.remove(); }
+  });
+  inp.addEventListener('blur', function(){
+    setTimeout(function(){ commit(false); }, 150);
+  });
+  inp.focus();
 }
 
-document.getElementById('grid').addEventListener('click', function(e){
-  var cell=e.target.closest('.cell');
-  if(cell){
-    var pid=cell.getAttribute('data-p'), d=parseInt(cell.getAttribute('data-d'),10);
-    if(e.target.closest('.cedit') || cell.getAttribute('data-empty')==='1') openCell(pid,d);
-    else setStatus(pid,d);
+document.getElementById('board').addEventListener('click', function(e){
+  var del=e.target.closest('[data-del]');
+  if(del){
+    e.stopPropagation();
+    var dd=parseInt(del.getAttribute('data-d'),10);
+    var ss=del.getAttribute('data-s');
+    var ii=parseInt(del.getAttribute('data-i'),10);
+    var w=getWeek(wkey(), true), day=getDay(w, dd, true);
+    if(day[ss] && day[ss][ii]){ day[ss].splice(ii,1); save(); render(); }
     return;
   }
-  var rh=e.target.closest('.rh');
-  if(rh) openProjects();
+  var add=e.target.closest('[data-add]');
+  if(add){
+    startAdd(parseInt(add.getAttribute('data-d'),10), add.getAttribute('data-s'));
+    return;
+  }
+  var it=e.target.closest('.item');
+  if(it){
+    openItem(parseInt(it.getAttribute('data-d'),10), it.getAttribute('data-s'), parseInt(it.getAttribute('data-i'),10));
+    return;
+  }
+  var hd=e.target.closest('.dhead');
+  if(hd){
+    var card=hd.parentNode;
+    var di=parseInt(card.getAttribute('data-d'),10);
+    fold[di]=!fold[di];
+    card.classList.toggle('fold', !!fold[di]);
+  }
 });
 
-document.getElementById('daylist').addEventListener('click', function(e){
-  var item=e.target.closest('.dayitem');
-  if(!item) return;
-  var pid=item.getAttribute('data-p'), d=parseInt(item.getAttribute('data-d'),10);
-  if(e.target.closest('.cedit')) openCell(pid,d);
-  else setStatus(pid,d);
+document.getElementById('board').addEventListener('input', function(e){
+  if(e.target.classList && e.target.classList.contains('dnote')){
+    var d=parseInt(e.target.getAttribute('data-d'),10);
+    var w=getWeek(wkey(), true), day=getDay(w, d, true);
+    day.note=e.target.value;
+    saveSoon();
+  }
 });
 
 document.getElementById('daytabs').addEventListener('click', function(e){
   var b=e.target.closest('.daytab');
   if(!b) return;
   curDay=parseInt(b.getAttribute('data-d'),10);
-  renderDay();
-});
-
-document.getElementById('ntabs').addEventListener('click', function(e){
-  var b=e.target.closest('.daytab');
-  if(!b) return;
-  noteDay=parseInt(b.getAttribute('data-nd'),10);
-  renderNotes();
-});
-
-document.getElementById('dayNote').addEventListener('input', function(){
-  var w=getWeek(wkey(), true);
-  w.dayNotes[noteDay]=this.value;
-  saveSoon();
-  var on=document.querySelector('#ntabs .daytab.on');
-  if(on) on.classList.toggle('has', !!this.value);
+  render();
 });
 
 document.getElementById('weekNote').addEventListener('input', function(){
   var w=getWeek(wkey(), true);
   w.weekNote=this.value;
   saveSoon();
-});
-
-document.getElementById('addPen').addEventListener('click', function(){
-  var w=getWeek(wkey(), true);
-  w.penalties.push({id:'x'+Date.now()+Math.floor(Math.random()*1000), name:'', count:'', done:false});
-  save(); renderPen(); renderNotes();
-  var rows=document.querySelectorAll('#ptable .prow2');
-  var last=rows[rows.length-1];
-  if(last) last.querySelector('.pnm').focus();
-});
-
-document.getElementById('ptable').addEventListener('click', function(e){
-  var row=e.target.closest('.prow2');
-  if(!row) return;
-  var w=getWeek(wkey(), true);
-  var id=row.getAttribute('data-id');
-  var it=null;
-  w.penalties.forEach(function(x){ if(x.id===id) it=x; });
-  if(!it) return;
-  if(e.target.closest('.pstate')){
-    it.done=!it.done;
-    save(); renderPen(); renderNotes();
-  }else if(e.target.closest('.pdel')){
-    w.penalties=w.penalties.filter(function(x){ return x.id!==id; });
-    save(); renderPen(); renderNotes();
-  }
-});
-
-document.getElementById('ptable').addEventListener('input', function(e){
-  var row=e.target.closest('.prow2');
-  if(!row) return;
-  var w=getWeek(wkey(), true);
-  var id=row.getAttribute('data-id');
-  var it=null;
-  w.penalties.forEach(function(x){ if(x.id===id) it=x; });
-  if(!it) return;
-  if(e.target.classList.contains('pnm')) it.name=e.target.value;
-  if(e.target.classList.contains('pcnt')) it.count=e.target.value;
-  saveSoon();
-});
-
-document.getElementById('pbar').addEventListener('click', function(e){
-  if(!e.target.closest('#carryPen')) return;
-  var prev=db.weeks[ymd(addDays(monday,-7))];
-  if(!prev || !prev.penalties) return;
-  var w=getWeek(wkey(), true);
-  var n=0;
-  prev.penalties.forEach(function(x){
-    if(x.done) return;
-    w.penalties.push({id:'x'+Date.now()+Math.floor(Math.random()*10000)+n, name:x.name, count:x.count, done:false});
-    n++;
-  });
-  save(); renderPen(); renderNotes();
-  toast('已带入 '+n+' 项上周欠账');
 });
 
 document.getElementById('prevWeek').addEventListener('click', function(){
@@ -1321,11 +1277,29 @@ document.getElementById('nextWeek').addEventListener('click', function(){
   monday=addDays(monday,7); render();
 });
 document.getElementById('btnToday').addEventListener('click', function(){
-  monday=mondayOf(new Date()); render();
+  monday=mondayOf(new Date());
+  curDay=(new Date().getDay()+6)%7;
+  render();
 });
-document.getElementById('btnMode').addEventListener('click', function(){
-  mode=(mode==='grid')?'day':'grid';
-  localStorage.setItem('wp.mode2', mode);
+document.getElementById('btnMore').addEventListener('click', function(e){
+  e.stopPropagation();
+  document.body.classList.toggle('more-on');
+});
+document.addEventListener('click', function(e){
+  if(document.body.classList.contains('more-on') && !e.target.closest('.actions')){
+    document.body.classList.remove('more-on');
+  }else if(document.body.classList.contains('more-on') && e.target.closest('.actions #btnExport,#btnImport,#btnPrint')){
+    document.body.classList.remove('more-on');
+  }
+});
+
+document.getElementById('btnView').addEventListener('click', function(){
+  view=(view==='day') ? 'week' : 'day';
+  try{ localStorage.setItem('wp.view', view); }catch(e){}
+  if(view==='day'){
+    var t=new Date();
+    curDay=(ymd(monday)===ymd(mondayOf(t))) ? ((t.getDay()+6)%7) : 0;
+  }
   render();
 });
 
@@ -1372,38 +1346,33 @@ function parseTime(str){
   return (h4<24 && m4<60) ? pad(h4)+':'+pad(m4) : null;
 }
 
-function openCell(pid, d){
-  var p=projOf(pid);
-  if(!p) return;
+function openItem(d, sid, i){
   var w=getWeek(wkey(), true);
-  var c=w.cells[pid+'|'+d] || {a:'',b:'',note:'',status:0};
-  var dt=addDays(monday,d);
-  // 空的格子打开就默认选中「已完成」；已有内容的保持原来的状态，填了新时间再自动转完成
-  var blankCell = !(c.a || c.b || c.note || c.status);
-  var st = blankCell ? 1 : (c.status||0);
-  var stTouched = false;
+  var day=getDay(w, d, true);
+  var it=day[sid] && day[sid][i];
+  if(!it) return;
+  var dt=addDays(monday, d);
+  var cur=sid, touched=false;
 
   showModal(
-    '<h3>'+esc(p.name)+' · '+DAYS[d]+' '+md(dt)+'</h3>'
-    + '<div class="fld"><label>时间（可以空着；直接敲数字：22 → 22:00，2220 → 22:20）</label>'
+    '<h3>'+DAYS[d]+' '+md(dt)+'</h3>'
+    + '<div class="fld"><label>做的事</label>'
+    + '<textarea id="itx" style="min-height:66px" placeholder="比如：写完劳动教育考试">'+esc(it.text)+'</textarea></div>'
+    + '<div class="fld"><label>归到哪一段</label><div class="seg" id="seg">'
+    + SLOTS.map(function(x){ return '<button data-s="'+x.id+'">'+x.name+'</button>'; }).join('')
+    + '</div><div class="segtipe">填了开始时间会自动归到对应时段；你也可以手动指定</div></div>'
+    + '<div class="fld"><label>时间（可以空着；敲数字：22 → 22:00，2220 → 22:20）</label>'
     + '<div class="trow">'
-    + '<input class="ti" id="tinA" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="开始" value="'+esc(c.a||'')+'">'
+    + '<input class="ti" id="tinA" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="开始" value="'+esc(it.a||'')+'">'
     + '<span>→</span>'
-    + '<input class="ti" id="tinB" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="结束" value="'+esc(c.b||'')+'">'
+    + '<input class="ti" id="tinB" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="结束" value="'+esc(it.b||'')+'">'
     + '</div>'
     + '<div class="thint" id="thint"></div>'
     + '<div class="durline" id="durline"></div>'
     + '</div>'
-    + '<div class="fld"><label>备注（这一项今天怎么样，卡在哪）</label>'
-    + '<textarea id="cnote" style="min-height:60px" placeholder="选填">'+esc(c.note)+'</textarea></div>'
-    + '<div class="fld"><label>状态</label><div class="seg" id="seg">'
-    + '<button data-s="0">未开始</button>'
-    + '<button data-s="1">已完成</button>'
-    + '<button data-s="2">未完成</button>'
-    + '</div><div class="segtipe">填了时间保存后自动算「已完成」，没做完就点一下「未完成」</div></div>'
-    + '<div class="mfoot"><button class="mini danger left" id="clrCell">清空这一格</button>'
-    + '<button class="btn" id="cancelCell">取消</button>'
-    + '<button class="btn primary" id="saveCell">保存</button></div>'
+    + '<div class="mfoot"><button class="mini danger left" id="delItem">删除</button>'
+    + '<button class="btn" id="cancelItem">取消</button>'
+    + '<button class="btn primary" id="saveItem">保存</button></div>'
   );
 
   var A=document.getElementById('tinA');
@@ -1414,18 +1383,11 @@ function openCell(pid, d){
 
   function paintSeg(){
     Array.prototype.forEach.call(seg.children, function(b){
-      var s=parseInt(b.getAttribute('data-s'),10);
-      var on=(s===st);
+      var on=(b.getAttribute('data-s')===cur);
       b.className = on ? 'on' : '';
-      if(on){
-        b.style.background = (s===1?'#4A7A20':s===2?'#A62D2D':'#2C2C2A');
-        b.style.color='#fff';
-        b.style.borderColor='transparent';
-      }else{
-        b.style.background='#fff';
-        b.style.color = (s===1?'#3F6B14':s===2?'#A62D2D':'#6B6A64');
-        b.style.borderColor='#DAD8D0';
-      }
+      b.style.background = on ? '#2C2C2A' : '#fff';
+      b.style.color = on ? '#fff' : '#6B6A64';
+      b.style.borderColor = on ? 'transparent' : '#DAD8D0';
     });
   }
 
@@ -1439,12 +1401,11 @@ function openCell(pid, d){
     var msg='', isErr=false;
     if(aBad){ msg='开始时间填错了，小时 0-23、分钟 0-59'; isErr=true; }
     else if(bBad){ msg='结束时间填错了，小时 0-23、分钟 0-59'; isErr=true; }
-    else if(ra && !rb){ msg='还差结束时间'; isErr=true; }
+    else if(ra && !rb){ msg='还差结束时间（不想填就把开始也清掉）'; isErr=true; }
     else if(!ra && rb){ msg='还差开始时间'; isErr=true; }
     else if(ra && rb && mins(rb)<=mins(ra)){
       msg='只能往后：结束要在 '+ra+' 之后'; isErr=true; B.classList.add('bad');
     }
-
     hint.textContent=msg;
     hint.className='thint'+(isErr?' err':'');
 
@@ -1478,270 +1439,59 @@ function openCell(pid, d){
     if(e.key==='Enter'){
       if(B.value && parseTime(B.value)){ B.value=parseTime(B.value); }
       refresh();
-      document.getElementById('saveCell').click();
+      document.getElementById('saveItem').click();
     }
   });
 
   seg.addEventListener('click', function(e){
     var b=e.target.closest('button[data-s]');
     if(!b) return;
-    st=parseInt(b.getAttribute('data-s'),10);
-    stTouched=true;
+    cur=b.getAttribute('data-s');
+    touched=true;
     paintSeg();
   });
 
-  paintSeg();
-  refresh();
-  // 电脑上直接光标进时间框；手机上不自动弹键盘，免得挡住弹窗
+  function paintAll(){ paintSeg(); refresh(); }
+  paintAll();
   if(window.innerWidth>=760){ A.focus(); A.select(); }
 
-  document.getElementById('cancelCell').addEventListener('click', closeModal);
-  document.getElementById('clrCell').addEventListener('click', function(){
-    if(!confirm('清空「'+p.name+' '+DAYS[d]+'」这一格的时间和备注？')) return;
-    delete w.cells[pid+'|'+d];
-    save(); closeModal(); render(); toast('已清空');
+  document.getElementById('cancelItem').addEventListener('click', closeModal);
+  document.getElementById('delItem').addEventListener('click', function(){
+    if(!confirm('删掉这条？')) return;
+    day[sid].splice(i,1);
+    save(); closeModal(); render(); toast('已删除');
   });
-  document.getElementById('saveCell').addEventListener('click', function(){
+  document.getElementById('saveItem').addEventListener('click', function(){
+    var txt=document.getElementById('itx').value.trim();
+    if(!txt){ toast('先写点内容'); return; }
     var ra=parseTime(A.value), rb=parseTime(B.value);
     var hasA=A.value!=='', hasB=B.value!=='';
-    if(hasA||hasB){
-      if(!hasA||!hasB){ toast('时间要么都填，要么都空着'); return; }
-      if(ra===null||rb===null){ toast('时间填错了，改一下'); return; }
-      if(mins(rb)<=mins(ra)){ toast('结束时间要晚于开始时间'); return; }
+    if(hasA!==hasB){ toast('时间要么都填，要么都空着'); return; }
+    if(hasA && (ra===null || rb===null)){ toast('时间填错了，改一下'); return; }
+    if(hasA && mins(rb)<=mins(ra)){ toast('结束时间要晚于开始时间'); return; }
+
+    var target = touched ? cur : (hasA ? (slotOfTime(ra)||cur) : cur);
+    var obj={id:it.id, text:txt, a:hasA?ra:'', b:hasB?rb:''};
+    if(target===sid){
+      day[sid][i]=obj;
+    }else{
+      day[sid].splice(i,1);
+      var dy=getDay(w, d, true);
+      if(!dy[target]) dy[target]=[];
+      dy[target].push(obj);
     }
-    var note=document.getElementById('cnote').value.trim();
-    // 打开后什么都没填、也没点状态 → 当作没动过，不留「假完成」
-    if(!hasA && !note && !stTouched){
-      if(blankCell){ closeModal(); return; }
-      delete w.cells[pid+'|'+d];
-      save(); closeModal(); render(); return;
-    }
-    // 填了/改了时间、而且没手动点状态 → 自动记成「已完成」
-    var timeChanged = ((ra||'')!==(c.a||'')) || ((rb||'')!==(c.b||''));
-    if(!stTouched && hasA && timeChanged && (c.status||0)===0){ st=1; }
-    // 只写了备注、没填时间 → 不算完成
-    if(!stTouched && !hasA && blankCell){ st=0; }
-    w.cells[pid+'|'+d]={a:hasA?ra:'', b:hasB?rb:'', note:note, status:st};
     save(); closeModal(); render();
+    toast(hasA ? ('已保存，归到'+slotOf(touched?target:target).name) : '已保存');
   });
 }
 
-function openRepeat(pid){
-  var p=projOf(pid);
-  if(!p) return;
-  var r=p.rep || {on:false, days:[0,1,2,3,6], a:'19:00', b:'20:40'};
-  var days=(r.days||[]).slice();
-  showModal(
-    '<h3>「'+esc(p.name)+'」每周重复</h3>'
-    + '<div class="fld"><label>哪几天自动填（周一到周日）</label>'
-    + '<div class="daypick" id="dpick">'
-    + DAYS.map(function(n,i){
-        return '<button data-d="'+i+'"'+(days.indexOf(i)>=0?' class="on"':'')+'>'+n.replace('周','')+'</button>';
-      }).join('')
-    + '</div><div class="segtipe" id="dpickTip"></div></div>'
-    + '<div class="fld"><label>固定时间段（填数字自动补全：19 → 19:00）</label><div class="trow">'
-    + '<input class="ti" id="rinA" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="开始" value="'+esc(r.a||'')+'">'
-    + '<span>→</span>'
-    + '<input class="ti" id="rinB" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="结束" value="'+esc(r.b||'')+'">'
-    + '</div><div class="thint" id="rHint"></div></div>'
-    + '<div class="fld"><label class="chk"><input type="checkbox" id="rOn"'+(r.on?' checked':'')+'> 启用重复规则</label></div>'
-    + '<div class="mfoot"><button class="mini danger left" id="rDel">取消重复</button>'
-    + '<button class="btn" id="rBack">返回</button>'
-    + '<button class="btn primary" id="rSave">保存</button></div>'
-  );
-
-  var box=document.querySelector('#modal .modal-box');
-  var A=document.getElementById('rinA'), B=document.getElementById('rinB');
-  var hint=document.getElementById('rHint');
-  var tip=document.getElementById('dpickTip');
-
-  function tipUpd(){
-    tip.textContent = days.length ? ('已选：'+repDaysText(days)+'，共 '+days.length+' 天') : '还没选日子';
-  }
-  function check(){
-    var ra=parseTime(A.value), rb=parseTime(B.value);
-    var msg='';
-    if(A.value && !ra) msg='开始时间格式不对（19 或 1900 都行）';
-    else if(B.value && !rb) msg='结束时间格式不对';
-    else if(ra && rb && mins(rb)<=mins(ra)) msg='结束要晚于开始';
-    else if(!ra || !rb) msg='开始和结束都要填';
-    hint.textContent=msg;
-    hint.className='thint'+(msg?' err':'');
-    return !msg;
-  }
-
-  A.addEventListener('input', check);
-  B.addEventListener('input', check);
-  A.addEventListener('blur', function(){ var v=parseTime(A.value); if(v) A.value=v; check(); });
-  B.addEventListener('blur', function(){ var v=parseTime(B.value); if(v) B.value=v; check(); });
-
-  box.addEventListener('click', function(e){
-    var d=e.target.closest('#dpick button');
-    if(!d) return;
-    var v=parseInt(d.getAttribute('data-d'),10);
-    var i=days.indexOf(v);
-    if(i>=0){ days.splice(i,1); d.classList.remove('on'); }
-    else { days.push(v); d.classList.add('on'); }
-    tipUpd();
-  });
-
-  tipUpd();
-  check();
-
-  document.getElementById('rBack').addEventListener('click', openProjects);
-  document.getElementById('rDel').addEventListener('click', function(){
-    if(!confirm('取消「'+p.name+'」的重复规则？已经排进表里的格子不会被删掉。')) return;
-    delete p.rep;
-    save(); render(); openProjects();
-    toast('已取消重复');
-  });
-  document.getElementById('rSave').addEventListener('click', function(){
-    if(!days.length){ toast('至少选一天'); return; }
-    if(!check()){ toast('时间还没填对'); return; }
-    var ra=parseTime(A.value), rb=parseTime(B.value);
-    p.rep={on:document.getElementById('rOn').checked, days:days.slice().sort(function(a,b){return a-b;}), a:ra, b:rb};
-    var w=getWeek(wkey(), true);
-    w.auto=0;                       // 让本周重新套用一次
-    var added=applyRepeat(w, wkey());
-    save(); render(); openProjects();
-    toast(added ? ('已保存，本周补上了 '+countRepCells(w)+' 格') : '已保存，之后每周自动出现');
-  });
-}
-
-function countRepCells(w){
-  var n=0;
-  Object.keys(w.cells||{}).forEach(function(k){ if(w.cells[k] && w.cells[k].rep) n++; });
-  return n;
-}
-
-function openProjects(){
-  function body(){
-    var rows=db.projects.map(function(p,i){
-      var sw=PALETTE.map(function(c){
-        return '<button class="sc'+(c.id===p.color?' on':'')+'" data-color="'+c.id
-             + '" style="background:'+c.line+'" title="'+c.id+'"></button>';
-      }).join('');
-      var r=p.rep;
-      var repTxt=(r && r.on && r.days && r.days.length && r.a && r.b)
-        ? ('每周 '+repDaysText(r.days)+' '+r.a+'-'+r.b)
-        : '不重复';
-      return '<div class="prow" data-id="'+p.id+'">'
-        + '<input class="pname" value="'+esc(p.name)+'" maxlength="14" placeholder="项目名">'
-        + '<div class="sw">'+sw+'</div>'
-        + '<div class="prow-rep"><span class="repinfo'+((r&&r.on)?' on':'')+'">'+esc(repTxt)+'</span>'
-        + '<span style="flex:1"></span>'
-        + '<button class="mini" data-act="rep">设置重复</button></div>'
-        + '<div class="prow-btns">'
-        + '<button class="mini" data-act="up"'+(i===0?' disabled':'')+'>上移</button>'
-        + '<button class="mini" data-act="down"'+(i===db.projects.length-1?' disabled':'')+'>下移</button>'
-        + '<button class="mini danger" data-act="del">删除</button>'
-        + '</div></div>';
-    }).join('');
-    return '<h3>管理项目</h3>'
-      + '<div class="plist">'+(rows||'<p style="color:#8A887F;font-size:13px;margin:0 0 10px">还没有项目</p>')+'</div>'
-      + '<button class="btn" id="addProj" style="width:100%">+ 添加项目</button>'
-      + '<div class="mfoot"><button class="mini left" id="repApply">按重复规则补本周</button>'
-      + '<button class="btn primary" id="doneProj">完成</button></div>';
-  }
-  function mount(){
-    var box=document.querySelector('#modal .modal-box');
-    if(!box) return;
-    box.addEventListener('click', function(e){
-      var row=e.target.closest('.prow');
-      var sc=e.target.closest('.sc');
-      if(sc && row){
-        var p=projOf(row.getAttribute('data-id'));
-        if(!p) return;
-        p.color=sc.getAttribute('data-color');
-        // 只在原地换一下高亮，不重开弹窗（否则列表滚动位置会跳回顶部）
-        Array.prototype.forEach.call(row.querySelectorAll('.sc'), function(b){
-          b.classList.toggle('on', b===sc);
-        });
-        save(); render();
-        return;
-      }
-      var btn=e.target.closest('[data-act]');
-      if(btn && row){
-        var id=row.getAttribute('data-id');
-        var idx=-1;
-        for(var i=0;i<db.projects.length;i++){ if(db.projects[i].id===id) idx=i; }
-        if(idx<0) return;
-        var act=btn.getAttribute('data-act');
-        if(act==='up' && idx>0){
-          var t=db.projects[idx-1]; db.projects[idx-1]=db.projects[idx]; db.projects[idx]=t;
-        }else if(act==='down' && idx<db.projects.length-1){
-          var t2=db.projects[idx+1]; db.projects[idx+1]=db.projects[idx]; db.projects[idx]=t2;
-        }else if(act==='del'){
-          if(!confirm('删除「'+db.projects[idx].name+'」？已填的内容会一起隐藏。')) return;
-          db.projects.splice(idx,1);
-        }else if(act==='rep'){
-          openRepeat(id);
-          return;
-        }
-        save(); render(); openProjects();
-      }
-    });
-    box.addEventListener('input', function(e){
-      if(e.target.classList.contains('pname')){
-        var row=e.target.closest('.prow');
-        var p=projOf(row.getAttribute('data-id'));
-        p.name=e.target.value;
-        saveSoon(); render();
-      }
-    });
-    document.getElementById('addProj').addEventListener('click', function(){
-      db.projects.push({
-        id:'p'+Date.now()+Math.floor(Math.random()*1000),
-        name:'新项目',
-        color:PALETTE[db.projects.length%PALETTE.length].id
-      });
-      save(); render(); openProjects();
-      // 新项目在列表最下面，滚到底再选中名字，省得还要自己滑
-      var list=document.querySelector('#modal .plist');
-      if(list){
-        list.scrollTop=list.scrollHeight;
-        var rows=list.querySelectorAll('.prow');
-        var lastRow=rows[rows.length-1];
-        if(lastRow){ var inp=lastRow.querySelector('.pname'); if(inp){ inp.focus(); inp.select(); } }
-      }
-    });
-    document.getElementById('doneProj').addEventListener('click', closeModal);
-    document.getElementById('repApply').addEventListener('click', function(){
-      closeModal(); reapplyRepeat();
-    });
-  }
-  showModal(body());
-  mount();
-}
-
-document.getElementById('btnProjects').addEventListener('click', openProjects);
-
-document.getElementById('btnCopy').addEventListener('click', function(){
-  var prev=db.weeks[ymd(addDays(monday,-7))];
-  if(!prev || !prev.cells || !Object.keys(prev.cells).length){
-    toast('上周没有安排可以复制');
-    return;
-  }
-  var w=getWeek(wkey(), true);
-  if(Object.keys(w.cells).length && !confirm('本周已有内容，复制会覆盖本周的时间和备注（打勾状态重置）。继续？')){
-    return;
-  }
-  w.cells={};
-  Object.keys(prev.cells).forEach(function(k){
-    var c=prev.cells[k];
-    w.cells[k]={a:c.a||'', b:c.b||'', note:c.note||'', status:0};
-  });
-  w.auto=0;                       // 复制完再把重复日程补回来
-  applyRepeat(w, wkey());
-  save(); render(); toast('已复制上周的时间和备注');
-});
 
 document.getElementById('btnExport').addEventListener('click', function(){
   var blob=new Blob([JSON.stringify(db,null,2)], {type:'application/json'});
   var url=URL.createObjectURL(blob);
   var a=document.createElement('a');
   a.href=url;
-  a.download='周计划备份_'+ymd(new Date())+'.json';
+  a.download='周记录备份_'+ymd(new Date())+'.json';
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
@@ -1760,15 +1510,12 @@ document.getElementById('fileInput').addEventListener('change', function(){
   r.onload=function(){
     try{
       var d=JSON.parse(r.result);
-      if(!d || !d.projects || !d.weeks) throw new Error('bad');
+      if(!d || !d.weeks) throw new Error('bad');
       if(!confirm('导入会覆盖当前全部数据（含所有周），确定继续？')){
         self.value=''; return;
       }
-      db=d;
-      if(!db.weeks) db.weeks={};
-      if(!db.projects) db.projects=[];
-      db.projects.forEach(function(p){ if(!p.color) p.color='green'; });
-      migrateRep(db);
+      if(!d.projects) d.projects=[];
+      db=migrateSlots(d);
       save(); render(); toast('导入成功');
     }catch(e){
       alert('文件格式不对，导入失败。请选择本工具导出的 JSON 备份。');
@@ -1781,7 +1528,6 @@ document.getElementById('fileInput').addEventListener('change', function(){
 document.getElementById('btnPrint').addEventListener('click', function(){
   window.print();
 });
-
 render();
 })();
 </script>
