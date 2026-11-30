@@ -537,11 +537,13 @@ function load(){
 var DB_SRC='seed';              // local=本机原有真数据，seed=第一次打开铺的演示数据
 var db=load();
 snapshot();
-/* 老数据没有同步时间戳：第一次连云端时，本机这份是真数据，必须压过云端，
-   否则会被云端的旧内容盖掉。演示数据则相反，要让云端赢。 */
+/* 老数据没有同步时间戳（升级前就有的）。分两种情况：
+   ① 云端还没有数据（第一台设备接入）→ 本机这份是真数据，要压过云端；
+   ② 云端已有数据（第二台设备接入）→ 应该以云端为准，否则新设备会把老设备的内容盖掉。
+   用一个 fresh 标记区分：本机这些时间戳全是「刚打上的」占位值，真实编辑一定比它晚。 */
 if(!db._m && DB_SRC==='local'){
   var _now=Date.now();
-  db._m={at:_now, wk:{}, pj:_now, pjh:JSON.stringify(db.projects)};
+  db._m={at:_now, wk:{}, pj:_now, pjh:JSON.stringify(db.projects), fresh:1, t0:_now};
   for(var _k in (db.weeks||{})) db._m.wk[_k]=_now;
   try{ localStorage.setItem(KEY, JSON.stringify(db)); }catch(e){}
 }
@@ -610,6 +612,15 @@ async function ghApi(cfg, path, opt){
   if(r.status===204) return {};
   try{ return await r.json(); }catch(e){ return {}; }
 }
+/* 老数据第一次接入时，把「批量打上的占位时间戳」当成 0，
+   这样云端已有内容会赢；只有接入之后真正改过的周才保留本机版本。 */
+function legacyView(d){
+  if(!d._m || !d._m.fresh || !d._m.t0) return d;
+  var t0=d._m.t0, wk={}, k;
+  for(k in (d._m.wk||{})){ if(d._m.wk[k]>t0) wk[k]=d._m.wk[k]; }
+  var pj=(d._m.pj||0)>t0? d._m.pj : 0;
+  return {projects:d.projects, weeks:d.weeks, _m:{at:0, wk:wk, pj:pj, pjh:d._m.pjh}};
+}
 function mergeDoc(l, r){
   l=l||{}; r=r||{};
   var lm=l._m||{}, rm=r._m||{};
@@ -654,7 +665,22 @@ async function syncNow(opts){
     var got=await ghApi(cfg, file);
     var remote=null, sha=null;
     if(!got.__404){ remote=JSON.parse(b64d(got.content)); sha=got.sha; }
-    var merged=remote? mergeDoc(db, remote) : db;
+    var merged, freshJoin=false;
+    if(remote){
+      // 老数据第一次接入、而且云端已经有内容 → 这台是「新接入的设备」，以云端为准
+      var lv=legacyView(db);
+      freshJoin = (lv!==db);
+      merged = mergeDoc(lv, remote);
+      if(freshJoin){
+        var nw=Date.now();
+        for(var mk in merged.weeks){ if(!merged._m.wk[mk]) merged._m.wk[mk]=nw; }
+      }
+    } else {
+      merged = db;                       // 云端还没有数据 → 由这台初始化
+    }
+    delete merged._m.fresh; delete merged._m.t0;
+    /* 把本机这些占位时间戳换成真值，避免下次又被当成老数据 */
+    if(db._m && db._m.fresh){ db._m.at=Date.now(); }
     var tookRemote = remote ? (JSON.stringify(merged.weeks)!==JSON.stringify(db.weeks) ||
                                JSON.stringify(merged.projects)!==JSON.stringify(db.projects)) : false;
     if(JSON.stringify(merged)!==JSON.stringify(db)){
@@ -785,6 +811,10 @@ document.getElementById('btnSync').addEventListener('click', openSync);
   syncBtnPaint();
   if(syncCfg()) setTimeout(function(){ syncNow({silent:true}); }, 900);
 })();
+/* 从后台切回来时拉一次：两台手机来回用，切回来就是最新内容 */
+document.addEventListener('visibilitychange', function(){
+  if(!document.hidden && syncCfg()) syncNow({silent:true});
+});
 
 function mondayOf(d){
   var t=new Date(d.getFullYear(), d.getMonth(), d.getDate());
