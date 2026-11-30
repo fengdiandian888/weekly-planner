@@ -200,6 +200,21 @@ textarea:focus{border-color:#AFA9EC;box-shadow:0 0 0 3px rgba(175,169,236,.18)}
 #modal.on{display:flex}
 .modal-box{background:#fff;border-radius:14px;padding:18px;width:100%;max-width:430px;max-height:88vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.16)}
 .modal-box h3{margin:0 0 14px;font-size:15px;font-weight:600}
+/* —— 云端同步面板 —— */
+.syncp p{margin:0 0 10px;font-size:12.5px;line-height:1.7;color:#5B5B55}
+.syncp .sp1{color:#2C2C2A;font-size:13px}
+.sp3{display:block;font-size:12px;color:#6B6B62;margin:12px 0 6px}
+.spinput{width:100%;box-sizing:border-box;border:1px solid #DCD8CE;border-radius:9px;padding:9px 10px;font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.5;resize:vertical;background:#FCFBF8}
+.spinput:focus{outline:none;border-color:#9C9788;background:#fff}
+.sprow{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;padding:7px 0;border-bottom:1px solid #F2F0E8}
+.sprow span{color:#8A8778;flex:none}
+.sprow b{font-weight:600;color:#2C2C2A;word-break:break-all;text-align:right}
+.spmsg{font-size:12px;margin:10px 0 0;min-height:15px;line-height:1.6}
+.spmsg.err{color:#A62D2D}
+.spmsg.ok{color:#3F6B14}
+.spsteps{margin:0 0 4px;padding-left:18px;font-size:12.5px;line-height:1.9;color:#5B5B55}
+.spsteps a{color:#3B5BDB}
+#btnSync.warn{color:#A62D2D;border-color:#E4B9B9;background:#FDF3F3}
 .fld{margin-bottom:14px}
 .fld label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
 .trow{display:flex;align-items:center;gap:8px}
@@ -349,6 +364,7 @@ body[data-mode="grid"] .daywrap{display:none}
       <button class="btn" id="btnMode"></button>
       <button class="btn" id="btnProjects">项目</button>
       <button class="btn" id="btnCopy">复制上周</button>
+      <button class="btn" id="btnSync">同步</button>
       <button class="btn" id="btnExport">导出备份</button>
       <button class="btn" id="btnImport">导入</button>
       <button class="btn" id="btnPrint">打印</button>
@@ -386,7 +402,7 @@ body[data-mode="grid"] .daywrap{display:none}
 
   <div class="hint">
     <b>空格子点一下</b>直接填时间（保存后自动算已完成）；<b>有时间的格子点一下</b>切换：<b style="color:#3F6B14">已完成</b> → <b style="color:#A62D2D">未完成</b> → 未开始 循环；右上角 <b>✎</b> 也能改时间和备注。<br>
-    数据只存在这个浏览器里，建议每周点一次「导出备份」存一份。
+    数据默认存在这个浏览器里；点右上角「<b>同步</b>」绑定一次，就能在手机、电脑之间共用同一份（存你自己的 GitHub 私有仓库）。没绑定时建议每周点一次「导出备份」存一份。
   </div>
 </div>
 
@@ -505,12 +521,12 @@ function load(){
     if(raw){
       var d=JSON.parse(raw);
       // 有数据就原样用，绝不再回填演示内容（否则删掉的项目/清空的那周会自己长回来）
-      if(d && d.projects && d.weeks) return migrateRep(d);
+      if(d && d.projects && d.weeks){ DB_SRC='local'; return migrateRep(d); }
     }
   }catch(e){}
   // 主数据没了/坏了 → 先试自动快照
   var b=latestBackup();
-  if(b) return migrateRep(b);
+  if(b){ DB_SRC='local'; return migrateRep(b); }
   // 只有第一次打开（本地还没有任何数据）才铺演示内容
   var names=['高数','英语','头歌','二课'];
   return migrateRep(seedWeek({
@@ -518,17 +534,257 @@ function load(){
     weeks:{}
   }));
 }
+var DB_SRC='seed';              // local=本机原有真数据，seed=第一次打开铺的演示数据
 var db=load();
 snapshot();
+/* 老数据没有同步时间戳：第一次连云端时，本机这份是真数据，必须压过云端，
+   否则会被云端的旧内容盖掉。演示数据则相反，要让云端赢。 */
+if(!db._m && DB_SRC==='local'){
+  var _now=Date.now();
+  db._m={at:_now, wk:{}, pj:_now, pjh:JSON.stringify(db.projects)};
+  for(var _k in (db.weeks||{})) db._m.wk[_k]=_now;
+  try{ localStorage.setItem(KEY, JSON.stringify(db)); }catch(e){}
+}
 function save(){
+  stampSync();
   try{ localStorage.setItem(KEY, JSON.stringify(db)); }
   catch(e){ toast('保存失败：浏览器存储空间可能已满'); }
+  syncSchedule();
 }
 var saveTimer=null;
 function saveSoon(){
   clearTimeout(saveTimer);
   saveTimer=setTimeout(save,300);
 }
+
+/* ================= 云端同步 =================
+   数据写到你自己 GitHub 账号下的私有仓库（默认 weekly-planner-data/data.json）。
+   每台设备只需粘一次 Token，之后：打开自动拉、改完自动推、离线不影响使用。
+   合并规则：按「周」为单位比时间戳，同一周取最后改的那份；项目列表整体比时间戳。
+   这样两台设备各改各的周，不会互相覆盖。 */
+var SYNC_KEY='wp.sync';
+var SYNC_QUIET=false;                       // 应用云端数据时不打时间戳，避免自己推自己
+var SYNC={busy:false, timer:null, state:'off', msg:''};
+
+function syncCfg(){
+  try{ var c=JSON.parse(localStorage.getItem(SYNC_KEY)||'null'); return (c&&c.token)?c:null; }catch(e){ return null; }
+}
+function syncSetCfg(c){
+  if(c) localStorage.setItem(SYNC_KEY, JSON.stringify(c));
+  else localStorage.removeItem(SYNC_KEY);
+}
+function stampSync(){
+  if(SYNC_QUIET) return;
+  var now=Date.now();
+  var m=db._m||(db._m={});
+  m.at=now;
+  if(!m.wk) m.wk={};
+  m.wk[wkey()]=now;
+  var h=JSON.stringify(db.projects);
+  if(h!==m.pjh){ m.pjh=h; m.pj=now; }
+}
+function b64e(s){
+  var u=new TextEncoder().encode(s), bin='';
+  for(var i=0;i<u.length;i++) bin+=String.fromCharCode(u[i]);
+  return btoa(bin);
+}
+function b64d(b){
+  var bin=atob((b||'').replace(/[\r\n\s]/g,'')), u=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i);
+  return new TextDecoder().decode(u);
+}
+async function ghApi(cfg, path, opt){
+  opt=opt||{};
+  var r=await fetch('https://api.github.com'+path,{
+    method:opt.method||'GET',
+    headers:{'Authorization':'Bearer '+cfg.token,'Accept':'application/vnd.github+json','Content-Type':'application/json'},
+    body:opt.body?JSON.stringify(opt.body):undefined,
+    cache:'no-store'
+  });
+  if(r.status===404) return {__404:true};
+  if(!r.ok){
+    var t=''; try{ t=await r.text(); }catch(e){}
+    var err=new Error('HTTP '+r.status+(t?(' '+t.slice(0,120)):''));
+    err.status=r.status; throw err;
+  }
+  if(r.status===204) return {};
+  try{ return await r.json(); }catch(e){ return {}; }
+}
+function mergeDoc(l, r){
+  l=l||{}; r=r||{};
+  var lm=l._m||{}, rm=r._m||{};
+  var out={
+    projects:[],
+    weeks:{},
+    _m:{at:Math.max(lm.at||0, rm.at||0), wk:{}, pj:0, pjh:null}
+  };
+  if((rm.pj||0)>(lm.pj||0)){ out.projects=r.projects||[]; out._m.pj=rm.pj; out._m.pjh=rm.pjh; }
+  else { out.projects=l.projects||[]; out._m.pj=lm.pj||0; out._m.pjh=lm.pjh; }
+  var ks={}, k;
+  for(k in (l.weeks||{})) ks[k]=1;
+  for(k in (r.weeks||{})) ks[k]=1;
+  for(k in ks){
+    var lt=(lm.wk||{})[k]||0, rt=(rm.wk||{})[k]||0;
+    if(rt>lt){ out.weeks[k]=r.weeks[k]; out._m.wk[k]=rt; }
+    else {
+      out.weeks[k]=(l.weeks[k]!=null? l.weeks[k] : r.weeks[k]);
+      if(lt) out._m.wk[k]=lt;
+    }
+  }
+  return out;
+}
+function syncBtnPaint(){
+  var b=document.getElementById('btnSync');
+  if(!b) return;
+  var cfg=syncCfg();
+  if(!cfg){ b.textContent='同步'; b.classList.remove('warn'); b.title='未开启云端同步'; return; }
+  if(SYNC.state==='syncing'){ b.textContent='同步中'; }
+  else if(SYNC.state==='err'){ b.textContent='同步 !'; }
+  else { b.textContent='同步 ✓'; }
+  b.classList.toggle('warn', SYNC.state==='err');
+  b.title=SYNC.msg||'云端同步已开启';
+}
+async function syncNow(opts){
+  opts=opts||{};
+  var cfg=syncCfg();
+  if(!cfg || SYNC.busy) return false;
+  SYNC.busy=true; SYNC.state='syncing'; syncBtnPaint();
+  var file='/repos/'+cfg.owner+'/'+cfg.repo+'/contents/'+cfg.file;
+  try{
+    var got=await ghApi(cfg, file);
+    var remote=null, sha=null;
+    if(!got.__404){ remote=JSON.parse(b64d(got.content)); sha=got.sha; }
+    var merged=remote? mergeDoc(db, remote) : db;
+    var tookRemote = remote ? (JSON.stringify(merged.weeks)!==JSON.stringify(db.weeks) ||
+                               JSON.stringify(merged.projects)!==JSON.stringify(db.projects)) : false;
+    if(JSON.stringify(merged)!==JSON.stringify(db)){
+      SYNC_QUIET=true; db=merged; save(); SYNC_QUIET=false;
+      if(tookRemote) render();
+    }
+    var needPush = !remote || JSON.stringify(merged)!==JSON.stringify(remote);
+    if(needPush){
+      try{
+        await ghApi(cfg, file, {method:'PUT', body:{
+          message:'sync '+new Date().toLocaleString('zh-CN'),
+          content:b64e(JSON.stringify(merged)),
+          sha:sha||undefined
+        }});
+      }catch(e){
+        if(e.status!==409) throw e;
+        // 另一台设备刚好也写了，重取一次再合并
+        var g2=await ghApi(cfg, file);
+        var r2=g2.__404? null : JSON.parse(b64d(g2.content));
+        var m2=r2? mergeDoc(merged, r2) : merged;
+        await ghApi(cfg, file, {method:'PUT', body:{
+          message:'sync retry', content:b64e(JSON.stringify(m2)), sha:g2.sha
+        }});
+        SYNC_QUIET=true; db=m2; save(); SYNC_QUIET=false; render();
+      }
+    }
+    cfg.last=Date.now(); syncSetCfg(cfg);
+    SYNC.state='ok'; SYNC.msg='上次同步 '+new Date(cfg.last).toLocaleString('zh-CN'); syncBtnPaint();
+    if(!opts.silent){
+      toast(tookRemote? '已同步：合并了另一台设备的改动' : '已是最新');
+    }
+    return true;
+  }catch(e){
+    SYNC.state='err'; SYNC.msg='同步失败：'+e.message; syncBtnPaint();
+    if(!opts.silent) toast('同步失败：'+e.message);
+    return false;
+  }finally{
+    SYNC.busy=false;
+    var p=document.getElementById('spMsg');
+    if(p && SYNC.msg){ p.textContent=SYNC.msg; p.className='spmsg '+(SYNC.state==='err'?'err':'ok'); }
+  }
+}
+function syncSchedule(){
+  if(!syncCfg()) return;
+  clearTimeout(SYNC.timer);
+  SYNC.timer=setTimeout(function(){ syncNow({silent:true}); }, 2500);
+}
+function openSync(){
+  var cfg=syncCfg();
+  if(!cfg){
+    showModal('<h3>开启云端同步</h3><div class="syncp">'
+      +'<p class="sp1">把数据存到你自己的 GitHub 私有仓库里，<b>换手机、换电脑都能看到同一份</b>，手机被清数据也能取回。</p>'
+      +'<p>每台设备<b>只需要做一次</b>：粘贴一串 Token，然后点下面的按钮。Token 只存在这台设备的浏览器里，不会写进网页，别人拿不到。</p>'
+      +'<label class="sp3">Token（以 ghp_ 开头）</label>'
+      +'<textarea class="spinput" id="tk" rows="2" placeholder="ghp_xxxxxxxxxxxxxxxx" autocomplete="off" spellcheck="false"></textarea>'
+      +'<div class="spmsg" id="spMsg"></div>'
+      +'<div class="mfoot"><button class="btn" id="spCancel">取消</button>'
+      +'<button class="btn primary" id="spGo">连接并同步</button></div></div>');
+    document.getElementById('spCancel').onclick=closeModal;
+    document.getElementById('spGo').onclick=async function(){
+      var t=document.getElementById('tk').value.trim();
+      var msg=document.getElementById('spMsg');
+      if(!/^gh[pousr]_[A-Za-z0-9]{20,}/.test(t)){
+        msg.textContent='这串不像 Token，应该是 ghp_ 开头的一长串字母数字'; msg.className='spmsg err'; return;
+      }
+      var btn=this; btn.disabled=true; btn.textContent='连接中…';
+      msg.textContent='正在校验 Token…'; msg.className='spmsg';
+      var c={token:t, owner:'fengdiandian888', repo:'weekly-planner-data', file:'data.json', last:0};
+      try{
+        var me=await ghApi(c,'/user');
+        if(!me || !me.login) throw new Error('Token 无效');
+        c.owner=me.login;
+        msg.textContent='正在确认数据仓库…';
+        var rp=await ghApi(c,'/repos/'+c.owner+'/'+c.repo);
+        if(rp.__404){
+          await ghApi(c,'/user/repos',{method:'POST',body:{name:c.repo,private:true,auto_init:true,description:'周计划打卡表 云端同步数据（勿删）'}});
+          await new Promise(function(r){ setTimeout(r,1500); });
+        }
+        syncSetCfg(c);
+        msg.textContent='正在同步…'; msg.className='spmsg';
+        var ok=await syncNow({silent:true});
+        if(ok){ closeModal(); toast('云端同步已开启'); }
+        else { msg.textContent=SYNC.msg; msg.className='spmsg err'; btn.disabled=false; btn.textContent='重试'; }
+      }catch(e){
+        msg.textContent='连接失败：'+e.message; msg.className='spmsg err';
+        btn.disabled=false; btn.textContent='重试';
+      }
+    };
+    return;
+  }
+  var lastTxt=cfg.last? new Date(cfg.last).toLocaleString('zh-CN') : '还没有同步过';
+  var localTxt=(db._m && db._m.at)? new Date(db._m.at).toLocaleString('zh-CN') : '—';
+  showModal('<h3>云端同步</h3><div class="syncp">'
+    +'<div class="sprow"><span>仓库</span><b>'+esc(cfg.owner+'/'+cfg.repo)+'</b></div>'
+    +'<div class="sprow"><span>上次同步</span><b>'+esc(lastTxt)+'</b></div>'
+    +'<div class="sprow"><span>本机最后改动</span><b>'+esc(localTxt)+'</b></div>'
+    +'<p style="margin-top:12px">打开页面会自动拉取，改完约 3 秒自动上传，不用手动点。<br>两台设备各改各的周不会冲突；同一周两边都改了，以最后改的那台为准。</p>'
+    +'<div class="spmsg" id="spMsg"></div>'
+    +'<div class="mfoot"><button class="mini danger left" id="spOff">断开</button>'
+    +'<button class="btn" id="spNow">立即同步</button>'
+    +'<button class="btn primary" id="spClose">关闭</button></div></div>');
+  document.getElementById('spClose').onclick=closeModal;
+  document.getElementById('spNow').onclick=async function(){
+    this.disabled=true; this.textContent='同步中…';
+    await syncNow({silent:false});
+    this.disabled=false; this.textContent='立即同步';
+    var l=document.querySelector('#modal .sprow b');
+    var c2=syncCfg();
+    if(c2 && c2.last && l) l.textContent=new Date(c2.last).toLocaleString('zh-CN');
+  };
+  document.getElementById('spOff').onclick=function(){
+    if(!confirm('断开后这台设备不再自动同步，本地数据保留不动。确定断开？')) return;
+    syncSetCfg(null); SYNC.state='off'; syncBtnPaint(); closeModal(); toast('已断开云端同步');
+  };
+}
+document.getElementById('btnSync').addEventListener('click', openSync);
+(function(){
+  // 扫码配对：链接里带 #sync=ghp_xxx 时自动写入并去掉地址栏里那一段
+  try{
+    var mm=(location.hash||'').match(/sync=(gh[pousr]_[A-Za-z0-9_]+)/);
+    if(mm){
+      var c0=syncCfg()||{owner:'fengdiandian888',repo:'weekly-planner-data',file:'data.json'};
+      c0.token=mm[1]; c0.last=0;
+      syncSetCfg(c0);
+      history.replaceState(null,'',location.pathname+location.search);
+    }
+  }catch(e){}
+  syncBtnPaint();
+  if(syncCfg()) setTimeout(function(){ syncNow({silent:true}); }, 900);
+})();
 
 function mondayOf(d){
   var t=new Date(d.getFullYear(), d.getMonth(), d.getDate());
